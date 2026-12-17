@@ -6,6 +6,7 @@
 - [03 · Publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication)
 - [04 · Control and Trust](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust)
 - [05 · Operations and Validation](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa)
+- [06 · Network Topology](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology)
 
 ### Project
 

@@ -15,19 +15,18 @@ PowerCommSCADA supports standalone acquisition and forwarding, substation auxili
 | Why are saved, published, and active configuration separate states? | [03 · Engineering Configuration and Publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) |
 | What distinguishes select-before-operate, direct execution, protocol acknowledgment, and equipment feedback? | [04 · Control, Authorization, and Failure Boundaries](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust) |
 | How do I deploy it, troubleshoot it, and read the validation records? | [05 · Deployment, Operations, and Validation](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa) |
+| Which links are local, and which cross the network? | [06 · Network Topology](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology) |
 
 ## System at a glance
 
-```mermaid
-flowchart LR
-    IED["Field devices / IEDs"] -->|"IEC 104 or IEC 61850 MMS"| F["Forward: acquire, map, forward"]
-    F -->|"IEC 104 data"| M["Upstream SCADA"]
-    F -->|"Managed mTLS: values, SOE, runtime status"| S["SCADA Server: projects, authorization, runtime data"]
-    S -->|"Managed mTLS: configuration and authorized control"| F
-    S <-->|"HTTP / WebSocket"| B["Shared React Web UI"]
-    S --- DB[("MySQL: managed projects")]
-```
+[![System architecture: shared React Web, local and managed services, and the Forward runtime](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/architecture.en.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/architecture.en.svg)
 
-All three modes can acquire IEC 104 and IEC 61850 MMS data and map supported MMS data to IEC 104. Native IEC 61850 forwarding is not implemented. In standalone mode, a local Web service manages Forward over a Unix socket, with configuration in SQLite. The managed mTLS path shown here applies to auxiliary and central installations. Managed control uses the authenticated application; the upstream plaintext IEC 104 interface is **data-only**.
+### Network and communication paths
+
+[![Network links: standalone Unix socket, managed mutual TLS, and field protocol data paths](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/network.en.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/network.en.svg)
+
+[Network topology and link details](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology)
+
+All three modes can acquire IEC 104 and IEC 61850 MMS data and map supported MMS data to IEC 104. Native IEC 61850 forwarding is not implemented. In standalone mode, a local Web service manages Forward over a Unix socket, with configuration in SQLite. The managed mTLS path in the network diagram applies to auxiliary and central installations. Managed control uses the authenticated application; the upstream plaintext IEC 104 interface is **data-only**.
 
 For a five-minute tour, start with the [screenshots](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/product/GALLERY.md), follow a point through the [data flow](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow), then look at [publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) and the [validation records](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa). An isolated result is not field acceptance.

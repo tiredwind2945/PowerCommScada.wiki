@@ -2,6 +2,10 @@
 
 [Wiki home](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [简体中文](https://github.com/tiredwind2945/PowerCommScada/wiki/01-architecture-zh-CN) · [Next: Data Flow](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow)
 
+[![System architecture: shared React Web, local and managed services, and the Forward runtime](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/architecture.en.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/architecture.en.svg)
+
+[Network topology and link details](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology)
+
 ## Process boundaries
 
 | Component | Owns | Does not own |

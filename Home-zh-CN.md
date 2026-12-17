@@ -15,18 +15,17 @@ PowerCommSCADA 面向变电站采集转发、电力辅控和集控。三种业�
 | 为什么「已保存」「已发布」和「节点已生效」要分别核对？ | [03 · 工程配置与发布](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication-zh-CN) |
 | 预置、直控、协议回执和独立反馈有哪些不同？ | [04 · 控制、权限与故障边界](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust-zh-CN) |
 | 怎么部署、排障，以及哪些能力有实测记录？ | [05 · 部署、运维与验证](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa-zh-CN) |
+| 哪些是本机通信，哪些跨网连接？ | [06 · 网络链路与部署边界](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology-zh-CN) |
 
 ## 一张图看清主链路
 
-```mermaid
-flowchart LR
-    IED["现场设备 / IED"] -->|"IEC 104 / IEC 61850 MMS"| F["Forward：采集、映射、转发"]
-    F -->|"IEC 104 数据上送"| M["上级系统"]
-    F -->|"纳管双向 TLS：点值、SOE、运行状态"| S["SCADA Server：工程、授权、运行数据"]
-    S -->|"纳管双向 TLS：配置发布、已授权控制"| F
-    S <-->|"HTTP / WebSocket"| B["React Web"]
-    S --- DB[("MySQL：纳管业务")]
-```
+[![系统架构：共享 React Web、独立和纳管服务、Forward 节点](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/architecture.zh-CN.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/architecture.zh-CN.svg)
+
+### 网络链路与通信边界
+
+[![网络链路：独立模式的 Unix 套接字、纳管双向 TLS 与现场数据方向](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/network.zh-CN.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/network.zh-CN.svg)
+
+[查看网络链路和部署边界](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology-zh-CN)
 
 三种业务都支持 IEC 104 和 IEC 61850 MMS 采集，也支持 MMS 采集后映射到 IEC 104 上送。不支持原生 IEC 61850 转发。普通采集转发模式不走图中的纳管中心路径。本机 Web 通过 Unix 套接字管理 Forward，使用 SQLite 保存本机配置。纳管控制必须从已认证的中心入口进入；**上级明文 IEC 104 只收数，并未开启下令**。
 

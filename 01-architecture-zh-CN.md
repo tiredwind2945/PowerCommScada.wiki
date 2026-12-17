@@ -4,6 +4,10 @@
 
 [返回中文首页](https://github.com/tiredwind2945/PowerCommScada/wiki/Home-zh-CN) · [下一章：数据流](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow-zh-CN)
 
+[![系统架构：共享 React Web、独立和纳管服务、Forward 节点](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/architecture.zh-CN.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/architecture.zh-CN.svg)
+
+[查看网络链路和部署边界](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology-zh-CN)
+
 ## 进程边界
 
 | 部分 | 承担的职责 | 不承担什么 |
