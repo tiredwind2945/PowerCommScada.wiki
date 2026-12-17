@@ -16,6 +16,7 @@ PowerCommSCADA supports standalone acquisition and forwarding, substation auxili
 | What distinguishes select-before-operate, direct execution, protocol acknowledgment, and equipment feedback? | [04 · Control, Authorization, and Failure Boundaries](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust) |
 | How do I deploy it, troubleshoot it, and read the validation records? | [05 · Deployment, Operations, and Validation](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa) |
 | Which links are local, and which cross the network? | [06 · Network Topology](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology) |
+| How do I tell live recovery apart from event replay after an outage? | [07 · Timed SOE and Reconnect](https://github.com/tiredwind2945/PowerCommScada/wiki/07-soe-recovery) |
 
 ## System at a glance
 

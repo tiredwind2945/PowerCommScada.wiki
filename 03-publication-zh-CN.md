@@ -14,6 +14,10 @@
 
 Web 的「保存并生效」把入口做短，后台仍需保留各阶段证据。本机用本地运行代次核查；纳管工程通过中心发布任务和节点实际修订核查。操作结果不确定时优先用原操作号对账，避免在未知状态下发起第二个修改。
 
+[![发布状态图：草稿已保存、工程已发布、节点已生效、首值已核实](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/publication-states.zh-CN.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/publication-states.zh-CN.svg)
+
+首值核实是发布后的运行检查，不等于发布任务本身已验证所有现场数据。
+
 ## 点表变更的影响面
 
 导入或替换点表先核对工作表、列对应、类型、单位、编号连续性和地址冲突。替换原表还需核对稳定点 ID、已存在的手工配置和引用关系。例如在遥信列表插入一行，列表顺序与设备协议地址是两个概念；生成地址和导入的设备地址遵循各自配置，不能因显示改变就静默重写已有绑定。

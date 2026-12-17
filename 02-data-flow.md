@@ -15,6 +15,8 @@ For a current measurement, the project first defines a logical point and then bi
 
 IEC 104 configuration specifies the common address, information object address, and point type. IEC 61850 MMS acquisition supports report subscriptions and polling; SCL helps identify access points, reports, and data references. All three modes support both input protocols, with supported MMS values mapped to IEC 104 output. The point model carries available source timestamps, receive timestamps, and quality. An output protocol may not represent everything in that model.
 
+[![Workflow chart: point-table import, source binding, and publication, then live display, IEC 104 forwarding, and managed history](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/point-flow.en.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/point-flow.en.svg)
+
 ## Three ways to use the same observation
 
 1. **Forwarding:** Forward sends according to the active mapping. Configured, ready to send, and confirmed at the receiver are separate milestones.
@@ -34,6 +36,8 @@ flowchart TD
     H --> M[("MySQL: events and business history")]
     P --> M
 ```
+
+[SOE recovery timeline](https://github.com/tiredwind2945/PowerCommScada/wiki/07-soe-recovery)
 
 ## Where to look when data is missing
 

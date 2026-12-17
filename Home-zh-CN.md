@@ -16,6 +16,7 @@ PowerCommSCADA 面向变电站采集转发、电力辅控和集控。三种业�
 | 预置、直控、协议回执和独立反馈有哪些不同？ | [04 · 控制、权限与故障边界](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust-zh-CN) |
 | 怎么部署、排障，以及哪些能力有实测记录？ | [05 · 部署、运维与验证](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa-zh-CN) |
 | 哪些是本机通信，哪些跨网连接？ | [06 · 网络链路与部署边界](https://github.com/tiredwind2945/PowerCommScada/wiki/06-network-topology-zh-CN) |
+| 断线之后怎么区分现值恢复和历史事件补传？ | [07 · SOE 断线与恢复](https://github.com/tiredwind2945/PowerCommScada/wiki/07-soe-recovery-zh-CN) |
 
 ## 一张图看清主链路
 

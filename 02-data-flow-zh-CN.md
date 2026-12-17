@@ -17,6 +17,8 @@
 
 IEC 104 采集配置公共地址、信息对象地址和点类型。三种业务均支持 IEC 61850 MMS 采集，可通过 SCL 选择接入点、报告实例及测点，也支持轮询。支持 MMS 采集转 IEC 104，不支持原生 IEC 61850 转发。进入统一运行点模型时保留可用源时标、接收时间和品质；映射到其他协议时要遵循目的协议的表达能力，不能假定无损。
 
+[![点位全流程：点表导入、来源绑定、发布后用于实时显示、转发和纳管留史](https://raw.githubusercontent.com/tiredwind2945/PowerCommScada/main/docs/images/architecture/point-flow.zh-CN.webp)](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/architecture/point-flow.zh-CN.svg)
+
 ## 同一来源的三种消费路径
 
 1. **转发**：Forward 按已生效映射向上级系统发送。源点观测、出口模型就绪、对端实际收到数据是不同阶段。配置中有映射并不证明已经发出，出站内部回执也不证明对端收到。
@@ -35,6 +37,8 @@ flowchart TD
     H --> M[("MySQL：事件与业务历史")]
     P --> M
 ```
+
+[SOE 断线恢复时间线](https://github.com/tiredwind2945/PowerCommScada/wiki/07-soe-recovery-zh-CN)
 
 ## UI 诊断顺序
 
