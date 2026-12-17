@@ -1,41 +1,37 @@
-# 01 · 总体架构与模块边界
+# 01 · Architecture and Component Boundaries
 
-[返回 Wiki](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [下一章：数据流](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow)
+[Wiki home](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [简体中文](https://github.com/tiredwind2945/PowerCommScada/wiki/01-architecture-zh-CN) · [Next: Data Flow](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow)
 
-## 进程边界
+## Process boundaries
 
-| 部分 | 承担的职责 | 不承担什么 |
+| Component | Owns | Does not own |
 | --- | --- | --- |
-| **Forward** | 运行采集通道、接收现场值、点映射、原始转发；纳管时持有已生效的运行配置与专用队列 | 不直接访问中心业务 MySQL，不替中心做用户授权 |
-| **SCADA Server** | 管理工程修订、节点信任、授权出站；提供实时、历史、SOE、告警、报表及控制服务 | 不直接向 IED 轮询，不以 HTTP 请求成功判定设备操作成功 |
-| **React Web** | 配置与运行交互；按安装业务和当前权限装配模块；读取快照后订阅增量 | 不直连设备、数据库，不从按钮状态推断后端执行资格 |
-| **PowerCommFramework** | 提供协议实现和采集、转发运行编排所需的库 | 不是必须独立部署的中转服务器；正式交付依赖受版本锁约束 |
+| **Forward** | Acquisition channels, field observations, point mapping, and upstream forwarding. Managed nodes hold active runtime configuration and their own queues. | The central business database or application-user authorization. |
+| **SCADA Server** | Project revisions, node trust, authorization, and services for live data, history, sequence of events (SOE), alarms, reports, and control. | Direct device polling. An HTTP success does not prove that equipment acted. |
+| **React Web** | Engineering and operations workflows. Modules are selected by installation mode and permissions. Views load a snapshot before subscribing to changes. | Device or database connections, or decisions about whether an action is authorized. |
+| **PowerCommFramework** | Protocol libraries and acquisition/forwarding orchestration. A matching version is required for builds and delivery. | It is not a standalone proxy process in this topology. |
 
-同一采集来源由一个 Forward 节点负责。运行点表、监控画面和其他消费者复用已采集数据，而不是由每个前端或业务各建一条采集连接。以后如果替换物理通道，工程仍应按明确来源与配置重新校验，下游不能凭名称猜测对应关系。
+One Forward node owns each acquisition source. The point table, operating screens, and other consumers share its observations rather than opening their own connections to the same device. If a physical channel is replaced, explicit source identities and configuration must be revalidated; names alone cannot establish the new mapping.
 
-## 业务拓扑
+## Deployment by mode
 
-- **独立采集转发**：本机 Web 管理采集通道、点表和转发配置，通过 Unix 套接字管理 Forward。SQLite 持久化配置；运行视图提供实时点值、通信诊断及有界 SOE 缓冲，不承担 SCADA 业务告警或长期历史。
-- **辅控**：以纳管 SCADA 工程为配置权威。站区、楼层、设备与告警围绕同一设备目录。建站可导入点表与 PDF 底图，设备位置识别结果需复核。
-- **集控**：复用纳管采集、转发与实时服务。已发布组态画面将图元绑定到工程点位，运行画面按当前授权订阅数据；历史与报表使用 SCADA 业务库。
+- **Standalone acquisition and forwarding:** A local Web service manages Forward over a Unix socket. SQLite holds configuration. Operators can inspect live data, communications diagnostics, and a bounded local SOE journal. This mode does not provide the managed alarm engine, long-term historian, or reports.
+- **Substation auxiliary monitoring:** A managed SCADA project is authoritative. Station areas, floors, equipment, and alarms share an equipment directory. The setup workflow imports point tables and PDF floor plans; detected equipment locations must be reviewed.
+- **Centralized monitoring and control:** Uses the same managed acquisition, forwarding, and live services. Published HMI diagrams bind symbols to logical points. Views subscribe in the current authorization scope. Auxiliary and central both use instance-specific MySQL for managed business data.
 
-安装阶段确定业务模式，浏览器不需要在每次登录后选择实例类型。辅控、集控使用实例专属 MySQL；SQLite 还用于 Forward 的专用队列等本地运行数据。
+The mode is selected at installation, not at login. Forward may also use SQLite for local facilities such as queues.
 
-## 在源码中如何定位
+## Where this lives in the source
 
-| 路径 | 阅读重点 |
+| Path | What to find |
 | --- | --- |
-| [server/app](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/app) | 两种宿主的应用装配、HTTP / WebSocket 入口与运行服务组合 |
-| [server/forward](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/forward) | Forward 进程、运行模型、节点接入、持久队列和协议执行 |
-| [server/integration/forward](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/integration/forward) | 中心侧会话、消息校验、点流接入和配置交换 |
-| [server/project](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/project) · [server/control](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/control) | 工程修订与发布；控制命令状态、权限和结果 |
-| [server/persistence](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/persistence) | 仓储与数据库适配；业务代码不直接操作厂商连接句柄 |
-| [web](https://github.com/tiredwind2945/PowerCommScada/tree/main/web) · [contracts](https://github.com/tiredwind2945/PowerCommScada/tree/main/contracts) | 共享 Web 组件、工作区和版本化接口 |
+| [server/app](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/app) | Host composition and HTTP/WebSocket entry points |
+| [server/forward](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/forward) | Forward process, runtime model, queues, and device protocol execution |
+| [server/integration/forward](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/integration/forward) | Center-side sessions, validation, data ingress, and configuration exchange |
+| [server/project](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/project) and [server/control](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/control) | Project revisions, publication, and the command lifecycle |
+| [server/persistence](https://github.com/tiredwind2945/PowerCommScada/tree/main/server/persistence) | Repositories and database adapters |
+| [web](https://github.com/tiredwind2945/PowerCommScada/tree/main/web) and [contracts](https://github.com/tiredwind2945/PowerCommScada/tree/main/contracts) | Shared Web workspaces and versioned interfaces |
 
-## 为什么这样拆分
+Forward can keep collecting and forwarding raw data with its active configuration if the center is unavailable. That independence does **not** make central computations or control authorization available offline. The center owns the published managed revision; each node reports its actual running revision. A shared UI does not erase differences in capabilities or permissions.
 
-1. **让采集节点独立运行。** 中心中断时，Forward 可继续按已生效配置进行原始采集、转发。依赖中心计算和当前授权的能力不能因此降级为直通。
-2. **让工程版本可核查。** 中心拥有纳管工程的权威版本；每个节点明确报告实际运行版本。两个状态不强行合成一个。
-3. **让共享体验与不同权限并存。** 三种业务共用采集和转发的界面；独立与纳管的后端、权限和控制可用性仍分别核验。
-
-原始决策参见 [架构视图与代码依赖](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/%E6%9E%B6%E6%9E%84%E8%A7%86%E5%9B%BE.md)、[纳管部署 ADR](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/ADR-0009-%E7%BB%9F%E4%B8%80%E7%AE%A1%E7%90%86%E5%85%A5%E5%8F%A3%E4%B8%8E%E7%BA%B3%E7%AE%A1%E9%87%87%E9%9B%86%E9%83%A8%E7%BD%B2.md)。
+[Architecture views and dependencies](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/架构视图.md) · [Managed deployment decision](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/ADR-0009-统一管理入口与纳管采集部署.md)

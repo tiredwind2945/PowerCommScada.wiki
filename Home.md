@@ -1,36 +1,33 @@
-# PowerCommSCADA 架构 Wiki
+# PowerCommSCADA Architecture Wiki
 
-[项目简介与截图](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.md) · [English portfolio](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.en.md) · [源码架构视图](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/%E6%9E%B6%E6%9E%84%E8%A7%86%E5%9B%BE.md)
+**English** · [简体中文](https://github.com/tiredwind2945/PowerCommScada/wiki/Home-zh-CN)
 
-PowerCommSCADA 面向变电站采集转发、电力辅控和集控。三种业务共用一个 React Web 应用和点表维护组件；现场协议由 Forward 进程处理，SCADA Server 负责工程、授权及运行数据服务。通信和运行编排复用外部 PowerCommFramework，不在 Web 或中心服务中再实现一套协议栈。
+[Project README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.md) · [中文 README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.zh-CN.md) · [Project guide](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/PROJECT-GUIDE.md) · [Screenshot tour](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/product/GALLERY.md)
 
-## 按你关心的问题阅读
+PowerCommSCADA supports standalone acquisition and forwarding, substation auxiliary monitoring, and centralized monitoring and control. The three modes reuse one React application and shared point-maintenance pages. **Forward** handles field protocols and upstream forwarding. **SCADA Server** owns managed projects, authorization, subscriptions, and operational data. Both build on PowerCommFramework rather than duplicating its protocol stack.
 
-| 问题 | 章节 |
+## Start with a question
+
+| Question | Chapter |
 | --- | --- |
-| 三套业务为何能共用 Web？中心和节点怎样划分？ | [01 · 总体架构与模块边界](https://github.com/tiredwind2945/PowerCommScada/wiki/01-architecture) |
-| 一个现场点从设备到点表、上级系统和历史库走哪几条路？ | [02 · 采集、转发与实时数据](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow) |
-| 为什么「已保存」「已发布」和「节点已生效」要分别核对？ | [03 · 工程配置与发布](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) |
-| 预置、直控、协议回执和独立反馈有哪些不同？ | [04 · 控制、权限与故障边界](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust) |
-| 怎么部署、排障，以及哪些能力有实测记录？ | [05 · 部署、运维与验证](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa) |
+| What does each process own, and what do the three modes share? | [01 · Architecture and Component Boundaries](https://github.com/tiredwind2945/PowerCommScada/wiki/01-architecture) |
+| How does a field point reach an upstream system, the browser, or historical storage? | [02 · Acquisition, Forwarding, and Live Data](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow) |
+| Why are saved, published, and active configuration separate states? | [03 · Engineering Configuration and Publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) |
+| What distinguishes select-before-operate, direct execution, protocol acknowledgment, and equipment feedback? | [04 · Control, Authorization, and Failure Boundaries](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust) |
+| How do I deploy it, troubleshoot it, and read the validation records? | [05 · Deployment, Operations, and Validation](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa) |
 
-## 一张图看清主链路
+## System at a glance
 
 ```mermaid
 flowchart LR
-    IED["现场设备 / IED"] -->|"IEC 104；纳管模式也支持 IEC 61850 MMS"| F["Forward：采集、映射、转发"]
-    F -->|"IEC 104 数据上送"| M["上级系统"]
-    F -->|"纳管双向 TLS：点值、SOE、运行状态"| S["SCADA Server：工程、授权、运行数据"]
-    S -->|"纳管双向 TLS：配置发布、已授权控制"| F
-    S <-->|"HTTP / WebSocket"| B["React Web"]
-    S --- DB[("MySQL：纳管业务")]
+    IED["Field devices / IEDs"] -->|"IEC 104 or IEC 61850 MMS"| F["Forward: acquire, map, forward"]
+    F -->|"IEC 104 data"| M["Upstream SCADA"]
+    F -->|"Managed mTLS: values, SOE, runtime status"| S["SCADA Server: projects, authorization, runtime data"]
+    S -->|"Managed mTLS: configuration and authorized control"| F
+    S <-->|"HTTP / WebSocket"| B["Shared React Web UI"]
+    S --- DB[("MySQL: managed projects")]
 ```
 
-普通采集转发模式不走图中的纳管中心路径。本机 Web 通过 Unix 套接字管理 Forward，使用 SQLite 保存本机配置。纳管控制必须从已认证的中心入口进入；**上级明文 IEC 104 只收数，并未开启下令**。
+All three modes can acquire IEC 104 and IEC 61850 MMS data and map supported MMS data to IEC 104. Native IEC 61850 forwarding is not implemented. In standalone mode, a local Web service manages Forward over a Unix socket, with configuration in SQLite. The managed mTLS path shown here applies to auxiliary and central installations. Managed control uses the authenticated application; the upstream plaintext IEC 104 interface is **data-only**.
 
-## 推荐的 5 分钟阅读路线
-
-1. 在 [项目 README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.md) 看实时点表和辅控站区截图。
-2. 顺着 [数据流](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow) 看同一逻辑点如何服务不同消费者。
-3. 看 [发布](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) 与 [控制](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust) 的失败场景；这是区分「配置写进了数据库」和「系统可以信赖结果」的关键。
-4. 到 [验证索引](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/README.md) 检查测试条件、样本和原始证据。隔离测试、现场投运与正式交付分别核验。
+For a five-minute tour, start with the [screenshots](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/product/GALLERY.md), follow a point through the [data flow](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow), then look at [publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) and the [validation records](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa). An isolated result is not field acceptance.

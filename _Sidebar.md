@@ -1,12 +1,15 @@
-### 架构 Wiki
+### Architecture Wiki
 
-- [首页](https://github.com/tiredwind2945/PowerCommScada/wiki/Home)
-- [01 · 总体架构与模块边界](https://github.com/tiredwind2945/PowerCommScada/wiki/01-architecture)
-- [02 · 采集、转发与实时数据](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow)
-- [03 · 工程配置与发布](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication)
-- [04 · 控制、权限与故障边界](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust)
-- [05 · 部署、运维与验证](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa)
+- [Home](https://github.com/tiredwind2945/PowerCommScada/wiki/Home)
+- [01 · Architecture](https://github.com/tiredwind2945/PowerCommScada/wiki/01-architecture)
+- [02 · Data Flow](https://github.com/tiredwind2945/PowerCommScada/wiki/02-data-flow)
+- [03 · Publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication)
+- [04 · Control and Trust](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust)
+- [05 · Operations and Validation](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa)
 
-- [项目 README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.md)
-- [English portfolio](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.en.md)
-- [仓库版文档](https://github.com/tiredwind2945/PowerCommScada/tree/main/docs/wiki)
+### Project
+
+- [English README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.md)
+- [Project guide](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/PROJECT-GUIDE.md)
+- [中文 Wiki](https://github.com/tiredwind2945/PowerCommScada/wiki/Home-zh-CN)
+- [中文 README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.zh-CN.md)

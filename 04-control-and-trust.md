@@ -1,43 +1,43 @@
-# 04 · 控制、权限与故障边界
+# 04 · Control, Authorization, and Failure Boundaries
 
-[返回 Wiki](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [上一章](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) · [下一章：运维与验证](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa)
+[Wiki home](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [简体中文](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust-zh-CN) · [Previous: Publication](https://github.com/tiredwind2945/PowerCommScada/wiki/03-publication) · [Next: Operations](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa)
 
-## 先区分三个来源
+## Distinguish the entry points
 
-| 入口 | 当前边界 |
+| Entry point | Trust boundary |
 | --- | --- |
-| 辅控、集控的中心控制页 | 认证人员对发布目标发起；需要当前权限、独立审批、节点能力和设备反馈。共享页读取服务端的实际运行状态。 |
-| 纳管节点和中心之间 | 机器身份及工程范围单独核验。中心短时授权绑定相应命令和当前会话；不是普通 Web 用户身份。 |
-| 辅控、集控的上级明文 IEC 104 | 当前用于收取转发数据，**不接受直接下令**。成功装载点位清单也不会改变这一点。 |
+| **Managed application for auxiliary and central** | An authenticated operator acts on a published target. Current permissions, separate approval, node capability, and equipment feedback are required for the validated workflow. Control is off by default. |
+| **Managed Forward-to-center session** | A machine identity and project scope are verified independently of the Web user. A time-limited permission is bound to the command, its stage, and the current session. |
+| **Upstream plaintext IEC 104 in auxiliary and central modes** | Forwards data to the upstream system; it does not accept control commands. Loading a command point inventory does not change that boundary. |
 
-## 从申请到独立反馈
+## From request to independent feedback
 
 ```mermaid
 flowchart TD
-    A["操作员提交：目标、动作、参数"] --> B["中心核对身份、发布目标、当前状态"]
-    B --> C["另一身份审批"]
-    C --> D["Forward 向中心请求本次阶段授权"]
-    D --> E["向设备执行协议动作"]
-    E --> F["协议回执：只证明协议处理结果"]
-    E -. 设备独立观测 .-> G["读取新鲜、匹配的设备遥信 / 遥测"]
-    F --> H["等待或核查结果"]
+    A["Operator selects a published target and action"] --> B["Validate identity, authorization, target, and current state"]
+    B --> C["Separate approval"]
+    C --> D["Validate execution-stage permission for Forward"]
+    D --> E["Execute protocol action at the device"]
+    E --> F["Protocol acknowledgment"]
+    E -. "Independent observation" .-> G["Fresh status or measurement from the device"]
+    F --> H["Wait for and verify outcome"]
     G --> H
 ```
 
-- **预置后执行**分两个协议阶段。预置不实际动作，每个阶段都需要当时有效的授权。
-- **直控**省略协议预置，仍要求目标明确配置、认证用户、独立审批和新鲜反馈。纳管侧仅接受当前会话能力支持的明确动作，不从旧能力猜测，也不在失败时自动切换模式。
-- **遥控**覆盖验证范围内的 TI45 分合；**遥调**覆盖 TI50 浮点设定值。遥调参数按工程单位、范围和步长核对，独立反馈需要匹配本次工程值，而不是读取命令自身的回执。
-- **超时、断线或结果未知**不等于失败且可重试。保留原命令与持久证据，按原 ID 核查，不自动再发。现场保护、联锁和验收仍由对应投运流程负责。
+- **Select-before-operate** separates preparation from execution. Selecting does not operate the equipment; each stage needs valid permission at that time.
+- **Direct execution** skips protocol selection, not permission, independent approval, or feedback. Managed execution uses the negotiated session capability and does not switch modes automatically after a failure.
+- Isolated IEC 104 validation covers **TI45 single commands** and **TI50 short-float setpoints**. Setpoint constraints include engineering units, allowable range, and step. A protocol acknowledgment is not a measurement or status readback.
+- A timeout, disconnect, or unknown result does not make a retry safe. Check the original command and its persisted evidence. No automatic resend is inferred from an unknown outcome.
 
-## 权限不会从设备引用中继承出来
+## Permissions and failure behavior
 
-点的主归属与设备槽位引用分开。运行读取在当前生效的授权范围内检查；读取、配置、导出、控制和审批不是同一权限。控制链路也要重新校验修订、来源代次、设备状态和期限，避免旧网页、旧会话或旧授权继续下令。权限变化后的旧请求不能因已经进入页面而继续执行。
+A point's primary ownership is distinct from a reference to it through an equipment slot. Reading, editing, exporting, commanding, and approving are separate permissions. Before dispatch, the managed path revalidates the current authorization as well as configuration revision, source generation, state, and expiry.
 
-| 遇到什么 | 应显示或采取什么行为 |
+| Observation | Expected result |
 | --- | --- |
-| 节点离线、未协商相应能力、来源已失效 | 当前不可申请；不能把运行时不可达当成设备正常 |
-| 协议肯定回执已收到，独立反馈未匹配 | 显示等待设备反馈，不提前报成功 |
-| 命令去向或设备结果无法确认 | 显示结果未知，按原命令查证 |
-| 上级只有未认证的明文 104 | 保留数据转发，不能把来源 IP 或报文自报标识当成下令身份 |
+| Node offline, capability unavailable, or source no longer valid | Action is unavailable; connectivity is not proof of a healthy device. |
+| Positive protocol acknowledgment, but feedback has not matched | Continue to show that equipment feedback is pending. |
+| Device outcome cannot be determined | Show unknown and look up the original command. |
+| Upstream transport cannot authenticate a principal | Keep data forwarding separate; do not infer command identity from a source address or a self-declared identifier. |
 
-继续查：[控制隔离验收及上级入口边界](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/forward/acceptance/managed-iec104-control-ingress.md) · [设备主归属与范围设计](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/ADR-0007-%E8%AE%BE%E5%A4%87%E4%B8%BB%E5%BD%92%E5%B1%9E%E4%B8%8E%E5%8F%AF%E4%BF%A1%E8%8C%83%E5%9B%B4%E6%8E%88%E6%9D%83.md) · [控制契约](https://github.com/tiredwind2945/PowerCommScada/blob/main/contracts/control/v1/README.md)
+[Isolated control validation](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/forward/acceptance/managed-iec104-control-ingress.md) · [Control contracts](https://github.com/tiredwind2945/PowerCommScada/blob/main/contracts/control/v1/README.md) · [Point ownership and scope](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/architecture/ADR-0007-设备主归属与可信范围授权.md)

@@ -1,30 +1,32 @@
-# 05 · 部署、运维与验证
+# 05 · Deployment, Operations, and Validation
 
-[返回 Wiki](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [上一章](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust)
+[Wiki home](https://github.com/tiredwind2945/PowerCommScada/wiki/Home) · [简体中文](https://github.com/tiredwind2945/PowerCommScada/wiki/05-operations-and-qa-zh-CN) · [Previous: Control and Trust](https://github.com/tiredwind2945/PowerCommScada/wiki/04-control-and-trust)
 
-## 评审、开发和交付分别看什么
+## Choose the right starting point
 
-- **仅浏览界面**：从 [项目 README](https://github.com/tiredwind2945/PowerCommScada/blob/main/README.md) 的截图或 [独立 Web 开发预览](https://github.com/tiredwind2945/PowerCommScada/blob/main/web/README.md) 开始。预览不提供现场接入或设备控制授权。
-- **复现开发验证**：随当前源码选择匹配的 Qt 和 PowerCommFramework，按根 CMake 预设构建。浏览器使用 npm 依赖锁。部分协议、持久化和浏览器测试需要授权的本机临时监听或隔离 MySQL。
-- **部署维护**：统一安装器用于全新实例，明确选定业务并创建专用配置与数据存储；安装目录会被清空。已有实例走备份及原地更新，不把重装当升级。正式交付还需要匹配依赖锁、包门禁与验收范围。
+- **Review the UI:** Start with the [screenshot tour](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/images/product/GALLERY.md) and [project guide](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/PROJECT-GUIDE.md). The development preview is a Chinese-language standalone forwarding prototype, not a live demo of all three modes. It does not connect to field devices or grant control access.
+- **Build and test:** Use the CMake presets with the required Qt version and matching external PowerCommFramework. Use the npm dependency lock for the Web build. Some integration suites need isolated listeners, simulated devices, or a disposable MySQL database.
+- **Deploy or maintain:** The [Linux installer](https://github.com/tiredwind2945/PowerCommScada/blob/main/packaging/product/ONE-CLICK.md) selects the mode and creates dedicated storage for a fresh instance. It **clears the destination directory**. Back up existing instances and use the separate in-place update procedure; do not reinstall to upgrade. Verify target package dependencies and readiness before using a release.
 
-## 按故障现象排查
+## Troubleshoot by symptom
 
-| 现象 | 先查什么 |
+| Symptom | First checks |
 | --- | --- |
-| 页面说已保存，设备数据还是旧配置 | 草稿和发布任务是否成功；实际节点版本、运行代次和首值是否已就绪 |
-| 上级点值缺失，但采集侧已有值 | 逻辑点映射与目标地址、出口准备状态、上级协议回执或实际接收证据 |
-| 中心维护期间站端还有数据，Web 却标陈旧 | 原始转发与中心实时订阅是不同路径；检查节点认证会话、点流恢复和快照 |
-| 有协议控制回执，界面未显示成功 | 查独立反馈点、来源及质量；未匹配或没有新值时查看原命令，不重新下令 |
+| A save succeeded, but field values still use the old configuration | Check the publication task, actual runtime revision, and first values. |
+| Acquisition has values, but the upstream system does not | Check logical point mapping, destination address, output readiness, and receipt at the downstream consumer. |
+| Forward keeps working, but the center's Web data is stale | Check the authenticated node session, data flow recovery, and snapshot. Raw forwarding and central subscriptions are separate paths. |
+| The link has reconnected, but events appear to be missing | Review the retained event list and gap diagnosis. A reconnect or successful general interrogation proves neither recovery nor delivery of every event. |
+| An acknowledgment arrived, but control is not marked complete | Check the independent feedback point, its source, time, and quality. Look up the original command rather than resending it. |
 
-## 验证证据如何阅读
+## Read the validation evidence
 
-| 证据 | 验证的是 | 不能据此宣称 |
+| Evidence | What was checked | What it does not establish |
 | --- | --- | --- |
-| C++ 单元、契约与浏览器组件测试 | 解析、生命周期、授权和界面交互在各自夹具中的行为 | 真实设备、数据库或现场环境已经验收 |
-| 隔离 IEC 104 / TLS 与 MySQL 集成 | 实际协议帧、应用回执、模拟设备独立反馈、隔离数据库的保存和发布 | 明文上级已获下令权限，或现场已投运 |
-| 20 万点 IEC 104 重启试验 | 指定 Linux 主机、模拟源和数据分布下，按阶段计时并逐点核查接收端 | 普遍的容量或时延承诺；候选优化已进入正式依赖锁 |
+| Unit, contract, and browser tests | Parsing, state, authorization, or UI interaction within the stated fixture. | Field protocol interoperability. |
+| Isolated IEC 104, TLS, and MySQL tests | Real protocol frames, simulated independent feedback, and database behavior. | Permission to command from the upstream plaintext link or readiness for field deployment. |
+| [200,000-point restart](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/独立转发20万点首值恢复-2026-12-17.md) and [burst tests](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/独立转发突发过载隔离与保序-2026-12-17.md) | In the specified 40-channel Linux fixture, a receiver verified addresses, values, and quality; the burst test also checked the change stream separately from general interrogation. | Sustained 200,000 changes per second or a universal capacity guarantee. |
+| [Timed SOE recovery](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/独立IEC104带时标SOE与断线恢复-2026-12-17.md) and [managed history/reporting](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/留史保留和报表联合验证-2026-12-17.md) | Isolated event ordering, current-value protection, and distinct history, report, and retention behavior. | Lossless recovery in all outages or retention duration on arbitrary hardware. |
 
-20 万点试验记录同时包含成功与失败轮次。阅读时区分「输入已齐」「出口模型已就绪」与「接收端已验完」，并核对测量条件和版本。
+Read the conditions, versions, and failure runs as well as the passing numbers. Input readiness, outbound model readiness, and verification at the receiver are separate measurements.
 
-[测试入口](https://github.com/tiredwind2945/PowerCommScada/blob/main/tests/README.md) · [专项验证索引](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/README.md) · [20 万点试验和原始证据](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/20%E4%B8%87%E7%82%B9IEC104%E9%87%8D%E5%90%AF%E4%B8%8E%E9%AB%98%E5%AF%86%E5%BA%A6%E6%9C%88%E6%8A%A5-2026-12-02.md) · [安装与原地更新](https://github.com/tiredwind2945/PowerCommScada/blob/main/packaging/product/ONE-CLICK.md) · [正式交付依赖锁](https://github.com/tiredwind2945/PowerCommScada/blob/main/packaging/dependencies/README.md)
+[Test entry points](https://github.com/tiredwind2945/PowerCommScada/blob/main/tests/README.md) · [Validation index](https://github.com/tiredwind2945/PowerCommScada/blob/main/docs/verification/README.md) · [Dependency locks](https://github.com/tiredwind2945/PowerCommScada/blob/main/packaging/dependencies/README.md)
